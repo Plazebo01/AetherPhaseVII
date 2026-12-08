@@ -1,0 +1,30 @@
+name: Build Aether-Phase VII (Windows VST3)
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Descargar código del repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar CMake (descarga JUCE 8.0.4)
+        shell: pwsh
+        run: |
+          $srcDir = if (Test-Path "CMakeLists.txt") { "." } else { "AetherPhaseVII" }
+          cmake -S $srcDir -B build -DCMAKE_BUILD_TYPE=Release
+
+      - name: Compilar VST3 y Standalone (Windows 64-bit)
+        run: cmake --build build --config Release --parallel
+
+      - name: Empaquetar VST3 y Standalone listos para descargar
+        uses: actions/upload-artifact@v4
+        with:
+          name: Aether-Phase-VII-Windows
+          path: |
+            build/AetherPhaseVII_artefacts/Release/VST3/
+            build/AetherPhaseVII_artefacts/Release/Standalone/
